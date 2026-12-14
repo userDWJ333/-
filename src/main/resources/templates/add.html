@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布装备 - 校园装备共享</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/gear.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark"></span>
+            <span class="brand-text">GEAR//SHARE
+                <span class="brand-sub">校园装备共享</span>
+            </span>
+        </a>
+        <nav class="nav-links">
+            <a class="nav-link2" th:href="@{/}">首页</a>
+            <a class="nav-link2" th:href="@{/items}">装备库</a>
+            <a class="nav-link2 active" th:href="@{/items/add}">发布装备</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="form-layout">
+        <aside class="form-aside">
+            <div class="eyebrow">NEW ENTRY</div>
+            <h1>登记一件<br>共享装备</h1>
+            <p>填写越完整，同学越容易判断是否适合借用。发布后可以随时在装备库中修改或下架。</p>
+            <ol class="steps">
+                <li><span>01</span>填写装备基础信息与成色</li>
+                <li><span>02</span>注明取货地点和最长借用天数</li>
+                <li><span>03</span>提交后等待同学联系取用</li>
+            </ol>
+        </aside>
+
+        <section class="form-panel">
+            <form th:action="@{/items/add}" th:object="${item}" method="post">
+                <div class="field">
+                    <label for="name">01 · 装备名称 <span class="req">*</span></label>
+                    <input type="text" id="name" th:field="*{name}" placeholder="如：索尼 A6400 相机" required>
+                    <div class="err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="category">02 · 分类 <span class="req">*</span></label>
+                        <select id="category" th:field="*{category}" required>
+                            <option value="">请选择</option>
+                            <option value="摄影摄像">摄影摄像</option>
+                            <option value="运动器材">运动器材</option>
+                            <option value="电子产品">电子产品</option>
+                            <option value="工具设备">工具设备</option>
+                            <option value="其他">其他</option>
+                        </select>
+                        <div class="err" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                    </div>
+                    <div class="field">
+                        <label for="brand">03 · 品牌</label>
+                        <input type="text" id="brand" th:field="*{brand}" placeholder="如 Sony / DJI / 小米">
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="conditionLevel">04 · 成色 <span class="req">*</span></label>
+                        <select id="conditionLevel" th:field="*{conditionLevel}" required>
+                            <option value="">请选择</option>
+                            <option value="全新">全新</option>
+                            <option value="九成新">九成新</option>
+                            <option value="八成新">八成新</option>
+                            <option value="可用">可用</option>
+                        </select>
+                        <div class="err" th:if="${#fields.hasErrors('conditionLevel')}" th:errors="*{conditionLevel}"></div>
+                    </div>
+                    <div class="field">
+                        <label for="maxBorrowDays">05 · 最长借用天数</label>
+                        <input type="number" id="maxBorrowDays" th:field="*{maxBorrowDays}" min="1">
+                        <div class="hint">建议 1 - 14 天</div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="location">06 · 存放 / 取货地点</label>
+                    <input type="text" id="location" th:field="*{location}" placeholder="如：西区宿舍楼 / 图书馆门口">
+                </div>
+
+                <div class="field">
+                    <label for="description">07 · 详细描述</label>
+                    <textarea id="description" th:field="*{description}" maxlength="500"
+                              placeholder="配件情况、使用注意事项、损坏赔偿说明等"></textarea>
+                    <div class="hint">最多 500 字</div>
+                </div>
+
+                <div class="field">
+                    <label for="contact">08 · 联系方式 <span class="req">*</span></label>
+                    <input type="text" id="contact" th:field="*{contact}" placeholder="微信号 / 手机号 / QQ" required>
+                    <div class="err" th:if="${#fields.hasErrors('contact')}" th:errors="*{contact}"></div>
+                </div>
+
+                <div class="form-foot">
+                    <button type="submit" class="btn-cyan">提交发布</button>
+                    <a class="btn-ghost" th:href="@{/items}">取消</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+
+<footer class="site-foot">
+    <div class="container foot-row">
+        <span>© 2026 CAMPUS GEAR SHARE</span>
+        <span>JAVAEE 期中项目 · SPRING BOOT + THYMELEAF</span>
+    </div>
+</footer>
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

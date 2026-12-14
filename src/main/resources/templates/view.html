@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${item.name} + ' - 装备详情'">装备详情</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/gear.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark"></span>
+            <span class="brand-text">GEAR//SHARE
+                <span class="brand-sub">校园装备共享</span>
+            </span>
+        </a>
+        <nav class="nav-links">
+            <a class="nav-link2" th:href="@{/}">首页</a>
+            <a class="nav-link2 active" th:href="@{/items}">装备库</a>
+            <a class="nav-link2" th:href="@{/items/add}">发布装备</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="detail-layout">
+        <article class="detail-main">
+            <a class="back-link" th:href="@{/items}">← 返回装备库</a>
+            <div class="gear-id mt-3" th:text="|GEAR-${#numbers.formatInteger(item.id, 3)}|">GEAR-001</div>
+            <h1 th:text="${item.name}">装备名称</h1>
+            <div class="gear-tags">
+                <span class="chip cyan" th:text="${item.category}">分类</span>
+                <span class="chip" th:text="${item.conditionLevel}">成色</span>
+                <span class="chip" th:if="${item.brand != null}" th:text="${item.brand}">品牌</span>
+            </div>
+
+            <dl class="spec-grid">
+                <div class="spec">
+                    <dt>CATEGORY / 分类</dt>
+                    <dd th:text="${item.category}">分类</dd>
+                </div>
+                <div class="spec">
+                    <dt>BRAND / 品牌</dt>
+                    <dd th:text="${item.brand} ?: '未填写'">品牌</dd>
+                </div>
+                <div class="spec">
+                    <dt>CONDITION / 成色</dt>
+                    <dd th:text="${item.conditionLevel}">成色</dd>
+                </div>
+                <div class="spec">
+                    <dt>MAX DAYS / 最长借用</dt>
+                    <dd th:text="${item.maxBorrowDays} + ' 天'">7 天</dd>
+                </div>
+                <div class="spec">
+                    <dt>LOCATION / 取货地点</dt>
+                    <dd th:text="${item.location} ?: '未填写'">地点</dd>
+                </div>
+                <div class="spec">
+                    <dt>CONTACT / 联系方式</dt>
+                    <dd th:text="${item.contact}">联系</dd>
+                </div>
+            </dl>
+
+            <div class="eyebrow">DESCRIPTION</div>
+            <div class="desc-block" th:text="${item.description} ?: '暂无描述'"></div>
+
+            <div class="meta-line">
+                CREATED
+                <span th:text="${#temporals.format(item.createTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                &nbsp;·&nbsp; UPDATED
+                <span th:text="${#temporals.format(item.updateTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+            </div>
+        </article>
+
+        <aside class="borrow-panel">
+            <h2>BORROW INFO // 借用信息</h2>
+            <span th:class="${item.status == '可借用' ? 'status ok' : (item.status == '已借出' ? 'status busy' : 'status off')}"
+                  th:text="${item.status}">状态</span>
+            <div class="big-days mt-3">
+                <span th:text="${item.maxBorrowDays}">7</span><small>天</small>
+            </div>
+            <div class="info-line">
+                <span>取货地点</span>
+                <span th:text="${item.location} ?: '待协商'">地点</span>
+            </div>
+            <div class="info-line">
+                <span>联系方式</span>
+                <span th:text="${item.contact}">联系</span>
+            </div>
+            <div class="panel-actions">
+                <a class="act warn" th:href="@{/items/edit/{id}(id=${item.id})}">编辑</a>
+                <a class="act danger" th:href="@{/items/delete/{id}(id=${item.id})}"
+                   onclick="return confirm('确定删除吗？')">删除</a>
+                <form th:if="${item.status == '可借用'}" th:action="@{/items/mark-borrowed/{id}(id=${item.id})}"
+                      method="post" class="d-inline">
+                    <button type="submit" class="act">标记已借出</button>
+                </form>
+                <form th:if="${item.status == '已借出'}" th:action="@{/items/mark-available/{id}(id=${item.id})}"
+                      method="post" class="d-inline">
+                    <button type="submit" class="act">标记可借用</button>
+                </form>
+                <a class="act" th:href="@{/items}">返回</a>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer class="site-foot">
+    <div class="container foot-row">
+        <span>© 2026 CAMPUS GEAR SHARE</span>
+        <span>JAVAEE 期中项目 · SPRING BOOT + THYMELEAF</span>
+    </div>
+</footer>
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

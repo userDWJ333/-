@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>装备库 - 校园装备共享</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/gear.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark"></span>
+            <span class="brand-text">GEAR//SHARE
+                <span class="brand-sub">校园装备共享</span>
+            </span>
+        </a>
+        <nav class="nav-links">
+            <a class="nav-link2" th:href="@{/}">首页</a>
+            <a class="nav-link2 active" th:href="@{/items}">装备库</a>
+            <a class="nav-link2" th:href="@{/items/add}">发布装备</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>装备库</h1>
+            <div class="page-sub" th:text="${'共 ' + (items != null ? #lists.size(items) : 0) + ' 件装备 · 关键字检索已启用'}">共 0 件装备</div>
+        </div>
+        <a class="btn-cyan sm2" th:href="@{/items/add}">+ 发布新装备</a>
+    </div>
+
+    <form method="get" th:action="@{/items}" class="search-bar">
+        <input type="text" name="keyword" placeholder="输入装备名称检索，例如：相机 / 无人机"
+               th:value="${keyword}" aria-label="搜索装备名称">
+        <button class="btn-cyan sm2" type="submit">检索</button>
+        <a class="btn-ghost sm2" th:href="@{/items}">重置</a>
+    </form>
+
+    <div class="console-wrap">
+        <table class="console-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>装备名称</th>
+                <th>分类</th>
+                <th>品牌</th>
+                <th>成色</th>
+                <th>状态</th>
+                <th>最长借用</th>
+                <th>联系方式</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td class="id" th:text="|#${#numbers.formatInteger(item.id, 3)}|">#001</td>
+                <td class="cell-name" th:text="${item.name}">装备名称</td>
+                <td><span class="chip cyan" th:text="${item.category}">分类</span></td>
+                <td th:text="${item.brand} ?: '-'">品牌</td>
+                <td><span class="chip" th:text="${item.conditionLevel}">成色</span></td>
+                <td>
+                    <span th:class="${item.status == '可借用' ? 'status ok' : (item.status == '已借出' ? 'status busy' : 'status off')}"
+                          th:text="${item.status}">状态</span>
+                </td>
+                <td th:text="${item.maxBorrowDays} + ' 天'">7 天</td>
+                <td th:text="${item.contact}">联系</td>
+                <td>
+                    <div class="actions">
+                        <a class="act" th:href="@{/items/view/{id}(id=${item.id})}">查看</a>
+                        <a class="act warn" th:href="@{/items/edit/{id}(id=${item.id})}">编辑</a>
+                        <a class="act danger" th:href="@{/items/delete/{id}(id=${item.id})}"
+                           onclick="return confirm('确定删除吗？')">删除</a>
+                        <form th:if="${item.status == '可借用'}" th:action="@{/items/mark-borrowed/{id}(id=${item.id})}"
+                              method="post" class="d-inline">
+                            <button type="submit" class="act">标记已借出</button>
+                        </form>
+                        <form th:if="${item.status == '已借出'}" th:action="@{/items/mark-available/{id}(id=${item.id})}"
+                              method="post" class="d-inline">
+                            <button type="submit" class="act">标记可借用</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${items.isEmpty()}">
+                <td colspan="9">
+                    <div class="empty-panel" style="border:0;padding:40px 0;">
+                        <p>没有匹配的装备</p>
+                        <a class="btn-ghost sm2" th:href="@{/items}">清除检索条件</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="site-foot">
+    <div class="container foot-row">
+        <span>© 2026 CAMPUS GEAR SHARE</span>
+        <span>JAVAEE 期中项目 · SPRING BOOT + THYMELEAF</span>
+    </div>
+</footer>
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

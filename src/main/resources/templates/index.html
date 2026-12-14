@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园装备共享平台</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/gear.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark"></span>
+            <span class="brand-text">GEAR//SHARE
+                <span class="brand-sub">校园装备共享</span>
+            </span>
+        </a>
+        <nav class="nav-links">
+            <a class="nav-link2 active" th:href="@{/}">首页</a>
+            <a class="nav-link2" th:href="@{/items}">装备库</a>
+            <a class="nav-link2" th:href="@{/items/add}">发布装备</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <div>
+            <div class="eyebrow">CAMPUS EQUIPMENT SHARING</div>
+            <h1>把闲置装备<br>变成<span class="grad">校园公共资源</span></h1>
+            <p>相机、无人机、投影仪、运动器材与工具——发布你的闲置装备，让它们在同学之间流转起来，少买一件，多帮一人。</p>
+            <div class="hero-actions">
+                <a class="btn-cyan" th:href="@{/items/add}">发布装备</a>
+                <a class="btn-ghost" th:href="@{/items}">进入装备库</a>
+            </div>
+        </div>
+
+        <aside class="terminal">
+            <div class="terminal-bar">
+                <span class="dot r"></span>
+                <span class="dot y"></span>
+                <span class="dot g"></span>
+                <span class="terminal-title">STATUS // ONLINE</span>
+            </div>
+            <div class="terminal-body">
+                <div class="stat-row">
+                    <span class="stat-label">可借用装备</span>
+                    <span class="stat-value" th:text="${items != null ? #lists.size(items) : 0}">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">支持分类</span>
+                    <span class="stat-value">5</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">取还方式</span>
+                    <span class="stat-label">线上登记 · 线下自提</span>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <div class="section-head">
+        <h2>可借用装备</h2>
+        <span class="section-count" th:text="${'共 ' + (items != null ? #lists.size(items) : 0) + ' 件'}">共 0 件</span>
+    </div>
+
+    <div class="gear-grid" th:if="${items != null and !items.isEmpty()}">
+        <article class="gear-card" th:each="item : ${items}">
+            <div class="gear-id" th:text="|GEAR-${#numbers.formatInteger(item.id, 3)}|">GEAR-001</div>
+            <h3 class="gear-title" th:text="${item.name}">装备名称</h3>
+            <div class="gear-tags">
+                <span class="chip cyan" th:text="${item.category}">分类</span>
+                <span class="chip" th:text="${item.conditionLevel}">成色</span>
+                <span class="chip" th:if="${item.brand != null}" th:text="${item.brand}">品牌</span>
+            </div>
+            <p class="gear-desc" th:text="${#strings.abbreviate(item.description, 60)}">描述</p>
+            <a class="gear-link" th:href="@{/items/view/{id}(id=${item.id})}">查看装备 →</a>
+        </article>
+    </div>
+
+    <div class="empty-panel" th:if="${items == null or items.isEmpty()}">
+        <p>装备库暂时为空</p>
+        <a class="btn-cyan sm2" th:href="@{/items/add}">发布第一件装备</a>
+    </div>
+</main>
+
+<footer class="site-foot">
+    <div class="container foot-row">
+        <span>© 2026 CAMPUS GEAR SHARE</span>
+        <span>JAVAEE 期中项目 · SPRING BOOT + THYMELEAF</span>
+    </div>
+</footer>
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
